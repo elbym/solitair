@@ -34,6 +34,7 @@ index.html            Markup-Gerüst (HUD, Leisten, Tisch, Aktionsleiste, Modal)
 src/main.js           Einstieg: initBoard, initModals, initAnim, Modusauswahl
 src/style.css         Alle Styles, Look „Limonade“ (CSS-Variablen in :root)
 src/assets/           Schrift Gabarito (selbst gehostet, OFL)
+src/assets/backs/     Kartenrückseiten als SVG (100 × 140), eigene Muster
 src/storage.js        cfg (Einstellungen, Rekorde, Solidex) und laufender Run in localStorage
 src/game/             Spiellogik OHNE DOM, testbar in Node
   state.js            G = { S: aktueller Run, rng: Zufallsgenerator, hist: Rückgängig-Schnappschüsse }
@@ -112,6 +113,8 @@ Wer die Engine absichtlich ändert, passt den Referenzwert bewusst an und nennt 
 kurzen deutschen Text zurück (`'+5 Chips'`, `'×2 Mult'`), sonst `false`. Für neue Mechaniken einen Test ergänzen.
 Dazu Symbol und Kurzwert in `CARD` (`src/ui/icons.js`) eintragen.
 Ids sind dauerhaft (Solidex in localStorage), also nie umbenennen.
+
+**Neue Kartenrückseite:** SVG in `src/assets/backs/`, `[data-back=id]` in `style.css` und Name in `BACKS` (`modals.js`). Auswahl in `cfg.back`, Ids nicht umbenennen.
 
 **Neue Regel/Ticket:** Eintrag in `D` mit `k: 'Regel'`/`'Ticket'`, Wirkung an der passenden Stelle über
 `has('id')` einbauen (`rules.js` für Legeregeln, `run.js` für Runde/Laden).

@@ -114,6 +114,8 @@ kurzen deutschen Text zurück (`'+5 Chips'`, `'×2 Mult'`), sonst `false`. Für 
 Dazu Symbol und Kurzwert in `CARD` (`src/ui/icons.js`) eintragen.
 Ids sind dauerhaft (Solidex in localStorage), also nie umbenennen.
 
+**Neue Kartenvorderseite:** Name in `FACES` und Aufbau in `face()` (`icons.js`), Farben als `.f-id` in `style.css`. Wert und Symbol bleiben oben links, ♥♦ warm, ♠♣ kühl oder dunkel. Passende Rückseite in `BACK_FOR` (`modals.js`) eintragen, sie wird beim Wechsel mit gesetzt. Auswahl in `cfg.face`, Ids nicht umbenennen.
+
 **Neue Kartenrückseite:** SVG in `src/assets/backs/`, `[data-back=id]` in `style.css` und Name in `BACKS` (`modals.js`). Auswahl in `cfg.back`, Ids nicht umbenennen.
 
 **Neue Regel/Ticket:** Eintrag in `D` mit `k: 'Regel'`/`'Ticket'`, Wirkung an der passenden Stelle über

@@ -7,12 +7,18 @@ import {
 import { de, today } from '../game/util.js';
 import { cfg, save } from '../storage.js';
 import { render, hint } from './board.js';
-import { ui, icon, tile, badge } from './icons.js';
+import { ui, icon, tile, badge, FACES, face, faceCls } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
 const nextTarget = () => targetFor(G.S.round);
 // Kartenrückseiten: Id (Muster in style.css, Grafik in assets/backs) → Name
-const BACKS = { zitronen: 'Zitronen', rauten: 'Rauten', ringe: 'Ringe', sterne: 'Sterne', medaillon: 'Medaillon', wellen: 'Wellen' };
+const BACKS = { zitronen: 'Zitronen', kontur: 'Kontur', rauten: 'Rauten', vierfarbig: 'Vierfarbig', pixel: 'Pixel', ringe: 'Ringe', sterne: 'Sterne', medaillon: 'Medaillon', wellen: 'Wellen' };
+// Passende Rückseite je Vorderseite, wird beim Wechsel mit umgestellt
+const BACK_FOR = { limonade: 'zitronen', pur: 'kontur', klassisch: 'rauten', vierfarbig: 'vierfarbig', pixel: 'pixel' };
+const setBack = (id) => { document.documentElement.dataset.back = cfg.back = id; save(); };
+// Beispielkarten für die Auswahl der Vorderseite
+const sample = (f) => [{ r: 7, s: 1 }, { r: 13, s: 0 }].map((c) => `<span class="cd${faceCls(c, f)}">${face(c, f)}</span>`).join('');
+const picks = (name, legend, opts, preview) => `<fieldset class="picks ${name}"><legend>${legend}</legend>${Object.entries(opts).map(([id, n]) => `<label><input type="radio" name="${name}" value="${id}" ${cfg[name] === id ? 'checked' : ''}>${preview(id)}<span>${n}</span></label>`).join('')}</fieldset>`;
 let view = null, arg = null, prev = null;
 
 export function show(v, a) {
@@ -85,7 +91,8 @@ const V = {
     <label for="sc">Slots für Power- und Schalterkarten: <b id="scv">${cfg.cons}</b></label><input id="sc" type="range" min="1" max="8" value="${cfg.cons}">
     <label for="sp">Animationstempo</label><select id="sp"><option value="1.6">gemütlich</option><option value="1">normal</option><option value="0.45">schnell</option><option value="0">sofort</option></select>
     <label class="chk"><input id="so" type="checkbox" ${cfg.sound ? 'checked' : ''}> Töne bei der Wertung</label>
-    <fieldset class="backs"><legend>Kartenrückseite</legend>${Object.entries(BACKS).map(([id, n]) => `<label><input type="radio" name="back" value="${id}" ${cfg.back === id ? 'checked' : ''}><i data-back="${id}"></i><span>${n}</span></label>`).join('')}</fieldset>
+    ${picks('face', 'Kartenvorderseite', FACES, (id) => `<i aria-hidden="true">${sample(id)}</i>`)}
+    ${picks('back', 'Kartenrückseite', BACKS, (id) => `<i data-back="${id}"></i>`)}
     <p class="pay" style="margin-top:12px">Rekord: ${cfg.best} Runden, beste Wertung ${de(cfg.bestScore)}, längste Kette ${de(cfg.bestChain)}. Solidex: ${cfg.seen.length} von ${Object.keys(D).length} Karten entdeckt.</p>
     <p class="pay">Eigener Prototyp, angelehnt an Solitaire(ish). Karten, Werte und Balancing sind frei erfunden.</p>
     <div class="row"><button class="ghost" data-dex>Solidex</button><button class="ghost" data-new>Neuer Run</button><button class="gold" data-close>Fertig</button></div>`,
@@ -104,7 +111,8 @@ function draw() {
     $('#sl').addEventListener('input', (e) => { cfg.slots = +e.target.value; $('#slv').textContent = cfg.slots; save(); render(); });
     $('#sc').addEventListener('input', (e) => { cfg.cons = +e.target.value; $('#scv').textContent = cfg.cons; save(); render(); });
     $('#sp').addEventListener('change', (e) => { cfg.speed = +e.target.value; save(); });
-    $('.backs').addEventListener('change', (e) => { document.documentElement.dataset.back = cfg.back = e.target.value; save(); });
+    $('.picks.face').addEventListener('change', (e) => { cfg.face = e.target.value; setBack(BACK_FOR[cfg.face]); $(`.picks.back [value=${cfg.back}]`).checked = true; render('still'); });
+    $('.picks.back').addEventListener('change', (e) => setBack(e.target.value));
     $('#so').addEventListener('change', (e) => { cfg.sound = e.target.checked; save(); });
   }
 }

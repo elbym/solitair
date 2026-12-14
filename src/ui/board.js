@@ -3,11 +3,11 @@ import { D } from '../game/cards.js';
 import { canOn, emptyOk, runOk, flip, targets, maxPasses } from '../game/rules.js';
 import { evaluate } from '../game/scoring.js';
 import { scoreStack, checkpoint, undo, saveRun } from '../game/run.js';
-import { red, de, RK } from '../game/util.js';
+import { de } from '../game/util.js';
 import { cfg } from '../storage.js';
 import { play } from './anim.js';
 import { show } from './modals.js';
-import { ui, tile, suit, court } from './icons.js';
+import { ui, tile, face, faceCls } from './icons.js';
 import { positions, animateBoard, flyToScore, bump } from './motion.js';
 import { dragging } from './drag.js';
 
@@ -46,7 +46,7 @@ function cardHTML(c, y, attrs, sel, mov) {
   const cls = (sel ? ' sel' : '') + (mov ? ' mov' : '');
   if (!c.up) return `<div class="cd down" style="top:${y}px" ${attrs}></div>`;
   if (c.wild) return `<div class="cd wild${cls}" style="top:${y}px" data-k="joker" ${attrs}><span class="r">★</span><span class="s">★</span></div>`;
-  return `<div class="cd${red(c) ? ' red' : ''}${cls}" style="top:${y}px" data-k="${c.r}-${c.s}" ${attrs}><span class="r">${RK[c.r]}${suit(c.s)}</span>${c.r > 10 ? court(c.r) : `<span class="s">${suit(c.s)}</span>`}</div>`;
+  return `<div class="cd${faceCls(c)}${cls}" style="top:${y}px" data-k="${c.r}-${c.s}" ${attrs}>${face(c)}</div>`;
 }
 
 export function renderBoard(how) {

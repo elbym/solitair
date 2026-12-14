@@ -7,6 +7,7 @@ export const cfg = {
   slots: 10, // Vorteilskarten-Slots (Original: 5)
   cons: 3, // Slots für Power- und Schalterkarten
   sound: false, // Töne bei der Wertung
+  face: 'limonade', // Kartenvorderseite, siehe FACES in ui/icons.js
   back: 'zitronen', // Kartenrückseite, siehe BACKS in modals.js
   speed: 1, // Animationsfaktor; 0 = sofort
   best: 0, // Rekord in geschafften Runden

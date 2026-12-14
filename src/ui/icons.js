@@ -1,4 +1,6 @@
 import { D, desc, rarity, RARITY } from '../game/cards.js';
+import { RK, red } from '../game/util.js';
+import { cfg } from '../storage.js';
 
 // Alle Symbole im 24er-Raster, Linien in currentColor. Klasse f = gefüllt, l = Zitrone.
 const svg = (body, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -81,7 +83,7 @@ const SUIT = [
   'M12 1.5 20 12l-8 10.5L4 12z',
   'M12 2a4.6 4.6 0 0 0-3.9 7.1A4.6 4.6 0 1 0 10.6 17L9 22h6l-1.6-5a4.6 4.6 0 1 0 2.5-7.9A4.6 4.6 0 0 0 12 2z',
 ];
-export const suit = (s) => `<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><path d="${SUIT[s]}"/></svg>`;
+const suit = (s) => `<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><path d="${SUIT[s]}"/></svg>`;
 
 // Bube: Federhut, Dame: Fächer aus Zitronenscheiben, König: Krone
 const COURT = {
@@ -89,4 +91,63 @@ const COURT = {
   12: '<path d="M2 25a18.5 18.5 0 0 1 36 0L22 36h-4z"/><path class="l" d="m18.5 32-12.5-9a14 14 0 0 1 5-7zM19.3 31l-6-16a14 14 0 0 1 6-1.7zM20.7 31V13.3a14 14 0 0 1 6 1.7zM21.5 32 29 16a14 14 0 0 1 5 7z"/>',
   13: '<path d="M4 32 2 12l10 8 8-14 8 14 10-8-2 20z"/><path class="l" d="M5 27h30l-.4 4H5.4z"/><circle class="l" cx="20" cy="20" r="2.5"/>',
 };
-export const court = (r) => `<svg class="ct" viewBox="0 0 40 40" aria-hidden="true">${COURT[r]}</svg>`;
+const court = (r) => `<svg class="ct" viewBox="0 0 40 40" aria-hidden="true">${COURT[r]}</svg>`;
+
+/* Vorderseite „Klassisch“: Symbole angeordnet wie auf einem echten Blatt, Karte = 100 × 140. */
+const L = 28, M = 50, R = 72;
+const both = (...ys) => ys.flatMap((y) => [[L, y], [R, y]]);
+const SIX = both(36, 70, 104), EIGHT = both(36, 58.7, 81.3, 104);
+const PIPS = {
+  2: [[M, 36], [M, 104]], 3: [[M, 36], [M, 70], [M, 104]], 4: both(36, 104), 5: [...both(36, 104), [M, 70]],
+  6: SIX, 7: [...SIX, [M, 53]], 8: [...SIX, [M, 53], [M, 87]], 9: [...EIGHT, [M, 70]], 10: [...EIGHT, [M, 47.3], [M, 92.7]],
+};
+const pip = (s, x, y, size) => `<path d="${SUIT[s]}" transform="translate(${x} ${y}) scale(${(y > 70 ? -size : size) / 24}) translate(-12 -12)"/>`;
+function classic({ r, s }) {
+  let body;
+  if (r === 1) body = pip(s, M, 70, 42);
+  else if (r < 11) body = PIPS[r].map(([x, y]) => pip(s, x, y, 18)).join('');
+  else {
+    const half = `${pip(s, 29, 39, 10)}<g transform="translate(34 34) scale(.8)">${COURT[r]}</g>`;
+    body = `<g fill="none" stroke="currentColor"><rect x="19" y="29" width="62" height="82" rx="3" stroke-width="1.6"/><path d="M19 70h62" stroke-width="1.2"/></g>${half}<g transform="rotate(180 50 70)">${half}</g>`;
+  }
+  return `<svg class="full" viewBox="0 0 100 140" aria-hidden="true">${body}</svg>`;
+}
+
+/* Vorderseite „Pixel“: Textraster, aus denen pixel() SVG-Pfade baut. # = Kartenfarbe, o = Zitrone. */
+const PX = {
+  A: '.###. #...# #...# ##### #...# #...# #...#', B: '####. #...# #...# ####. #...# #...# ####.',
+  D: '####. #...# #...# #...# #...# #...# ####.', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#',
+  2: '.###. #...# ....# ...#. ..#.. .#... #####', 3: '.###. #...# ....# ..##. ....# #...# .###.',
+  4: '...#. ..##. .#.#. #..#. ##### ...#. ...#.', 5: '##### #.... ####. ....# ....# #...# .###.',
+  6: '.###. #.... #.... ####. #...# #...# .###.', 7: '##### ....# ...#. ..#.. ..#.. ..#.. ..#..',
+  8: '.###. #...# #...# .###. #...# #...# .###.', 9: '.###. #...# #...# .#### ....# ....# .###.',
+  10: '.#...###. ##..#...# .#..#...# .#..#...# .#..#...# .#..#...# ###..###.',
+};
+const PX_SUIT = [
+  '...#... ..###.. .#####. ####### ####### ##.#.## ..###..',
+  '.##.##. ####### ####### ####### .#####. ..###.. ...#...',
+  '...#... ..###.. .#####. ####### .#####. ..###.. ...#...',
+  '..###.. ..###.. ####### ####### ##.#.## ...#... ..###..',
+];
+const PX_COURT = {
+  11: '........oo.. .......ooo.. ...####oo... ..######o... ..#######... ..#######... ..ooooooo... ############ .##########.',
+  12: '...######... .##########. ############ #oo##oo##oo# .#oo#oo#oo#. ..#o#oo#o#.. ...#oooo#... ....#oo#.... .....##.....',
+  13: '#....##....# ##...##...## ##..####..## ###.####.### ############ ############ #####oo##### ############ oooooooooooo ############',
+};
+function pixel(map, cls = 'px') {
+  const rows = map.split(' ');
+  const path = (ch) => rows.flatMap((row, y) => [...row].map((p, x) => (p === ch ? `M${x} ${y}h1v1h-1z` : ''))).join('');
+  return `<svg class="${cls}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true"><path d="${path('#')}"/><path class="l" d="${path('o')}"/></svg>`;
+}
+
+/** Wählbare Vorderseiten: Id (Farben in style.css, Klasse f-Id) → Name. */
+export const FACES = { limonade: 'Limonade', pur: 'Pur', klassisch: 'Klassisch', vierfarbig: 'Vierfarbig', pixel: 'Pixel' };
+export const faceCls = (c, f = cfg.face) => `${red(c) ? ' red' : ''} f-${f} s${c.s}`;
+/** Inhalt einer offenen Karte (kein Joker). Wert und Symbol stehen immer oben links, weil Stapel nur diesen Streifen zeigen. */
+export function face(c, f = cfg.face) {
+  const { r, s } = c;
+  if (f === 'pixel') return `<span class="r" role="img" aria-label="${RK[r]}">${pixel(PX[RK[r]])}${pixel(PX_SUIT[s])}</span>${pixel(r > 10 ? PX_COURT[r] : PX_SUIT[s], 'ct')}`;
+  const idx = `<span class="r">${RK[r]}${suit(s)}</span>`;
+  const big = r > 10 ? court(r) : `<span class="s">${suit(s)}</span>`;
+  return idx + big + (f === 'klassisch' ? `${classic(c)}<span class="r end" aria-hidden="true">${RK[r]}${suit(s)}</span>` : '');
+}

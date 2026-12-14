@@ -133,7 +133,7 @@ nie stillschweigend verwerfen.
 
 ## Gestaltung
 
-- Heller Look ohne Dunkelmodus. Flächen statt Rahmen, Schatten und Verläufe.
+- Heller Look „Limonade“, Dunkelmodus folgt `prefers-color-scheme` (Block direkt nach `:root`). Flächen über `--white`, Schrift über `--ink`, Schrift auf Gelb/Orange/Rosa über `--navy`, keine festen `#fff` für Flächen. Flächen statt Rahmen, Schatten und Verläufe.
 - Zitronengelb (`--lemon`) nur für die Hauptaktion einer Ansicht und kleine Details.
 - Jede Kartenart hat eine Vollfarbe (`--bg`/`--fg` in `style.css`), Textkontrast mindestens 4,5:1.
 - Symbole als SVG in `icons.js`, keine Emojis. Kacheln zeigen nur Symbol und Kurzwert, Details beim Antippen.

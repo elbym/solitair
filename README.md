@@ -48,18 +48,10 @@ tests/      Vitest
 
 ## Veröffentlichen auf GitHub Pages
 
-1. Neues Repository auf GitHub anlegen, z. B. `stapelkette`, und den Code nach `main` pushen:
-   ```bash
-   git init
-   git add .
-   git commit -m "Stapelkette: Vite-Projekt"
-   git branch -M main
-   git remote add origin git@github.com:<dein-name>/stapelkette.git
-   git push -u origin main
-   ```
+1. Repository: <https://github.com/elbym/solitair>, Code nach `main` pushen.
 2. Auf GitHub unter **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen.
 3. Der Workflow `.github/workflows/deploy.yml` testet, baut und veröffentlicht bei jedem Push auf `main`.
-   Danach ist das Spiel unter `https://<dein-name>.github.io/stapelkette/` erreichbar.
+   Danach ist das Spiel unter `https://elbym.github.io/solitair/` erreichbar.
 
 `vite.config.js` nutzt `base: './'`. Dadurch funktioniert der Build unabhängig vom Repo-Namen, auch mit eigener Domain.
 

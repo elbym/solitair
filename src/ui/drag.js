@@ -83,12 +83,12 @@ function finish(e, cancelled) {
   const { ghost } = d;
   d = null;
   if (!ghost) return;
-  ghost.remove();
-  if (cancelled) { G.S.sel = null; render(); return; }
+  if (cancelled) { G.S.sel = null; render(); ghost.remove(); return; }
   // Den Klick, der auf das Loslassen folgt, nicht als Tipp werten.
   swallow = true;
   setTimeout(() => (swallow = false), 50);
-  drop(e.clientX, e.clientY);
+  drop(e.clientX, e.clientY); // Geist noch im DOM: von dort gleitet die Karte weiter
+  ghost.remove();
 }
 
 /** Läuft gerade ein Ziehvorgang? Dann darf nicht neu gerendert werden. */

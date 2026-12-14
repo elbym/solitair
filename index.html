@@ -3,44 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#145238">
+  <meta name="theme-color" content="#CDEBF2">
   <title>Stapelkette</title>
   <meta name="description" content="Solitär-Roguelike: Stapel bauen, werten und mit Vorteilskarten Kettenreaktionen auslösen.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <h1>Stapel<span>kette</span><span id="modeTag"></span></h1>
-      <button class="icon" id="cfgBtn" aria-label="Einstellungen">⚙︎</button>
+      <h1>Stapelkette</h1>
+      <span id="hMoney" class="money"></span>
+      <button class="icon" id="cfgBtn" aria-label="Einstellungen"></button>
     </div>
-    <div class="hud" id="hud"></div>
+    <div class="hud">
+      <div class="where"><span id="hRound"></span><span id="modeTag"></span></div>
+      <div class="pts"><b id="hScore">0</b><span id="hTarget"></span><span id="hW" class="plays" role="img"></span></div>
+      <div class="bar"><i id="hBar"></i></div>
+    </div>
     <div id="bossBox"></div>
 
-    <div class="railh"><span>Vorteilskarten (Reihenfolge = Kette, links nach rechts)</span><span id="slotInfo"></span></div>
-    <div class="rail" id="rail"></div>
-    <div class="railh"><span>Power- und Schalterkarten (antippen zum Einsetzen)</span><span id="consInfo"></span></div>
-    <div class="rail small" id="cons"></div>
-    <div class="chips" id="rules"></div>
+    <div class="strip"><span id="slotInfo"></span><div id="rail"></div><div id="rules"></div></div>
 
-    <div class="grid7" id="piles"></div>
-    <div class="grid7" id="cols"></div>
-    <p class="note">Eigener Prototyp, angelehnt an Solitaire(ish). Karten, Werte und Balancing sind frei erfunden.</p>
+    <div class="table">
+      <div class="deck"><div id="piles"></div><div id="cons"></div></div>
+      <div class="grid7" id="cols"></div>
+    </div>
   </div>
 
   <div class="ov" id="ov">
     <div class="big"><span class="c" id="ovC">0</span> × <span class="m" id="ovM">1</span></div>
     <div id="ovT"></div>
-    <button class="ghost" id="skip" style="margin-top:6px">Überspringen</button>
+    <button class="ghost" id="skip">Überspringen</button>
   </div>
   <div class="act">
-    <div class="in"><span id="hint" aria-live="polite">Wähle einen Spielmodus.</span><button class="icon" id="undo" aria-label="Zug zurücknehmen" disabled>↶</button><button class="gold" id="score" disabled>Werten</button></div>
+    <div class="in"><span id="hint" aria-live="polite"></span><button class="icon" id="undo" aria-label="Zug zurücknehmen" disabled></button><button class="gold" id="score" disabled>Werten</button></div>
   </div>
 
-  <div class="md" id="md"><div class="sheet" id="sheet"></div></div>
+  <div class="md" id="md" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

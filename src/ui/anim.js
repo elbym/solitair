@@ -11,18 +11,18 @@ let skip = null; // nächster Sprung, solange eine Wertung läuft
 const praise = (n) => (n >= 50 ? 'Unfassbar! ' : n >= 25 ? 'Wahnsinn! ' : n >= 10 ? 'Stark! ' : '');
 
 /**
- * Spielt die Wertungsschritte ab und ruft dann done(). Jeder Schritt ist kürzer als der
+ * Spielt die Wertungsschritte ab und ruft dann done(übersprungen). Jeder Schritt ist kürzer als der
  * vorige, die Anzeige wächst mit der Kettenlänge. rec = neuer Rekord.
  */
 export function play(steps, x, rec, done) {
   const ov = $('#ov');
   let tm = null, k = 0, hits = 0;
   const grow = (n) => ov.style.setProperty('--heat', Math.min(1, n / 40));
-  const end = () => {
+  const end = (skipped) => {
     clearTimeout(tm);
     skip = null;
     ov.classList.remove('on', 'end', 'rec');
-    done();
+    done(skipped);
   };
   const finish = () => {
     clearTimeout(tm);
@@ -34,8 +34,8 @@ export function play(steps, x, rec, done) {
     ov.classList.toggle('rec', rec);
     if (rec) [0, 2, 4].forEach((n) => tone(10 + n, 0.5));
     else tone(Math.min(14, hits + 1), 0.3);
-    skip = end;
-    tm = setTimeout(end, rec ? 1300 : cfg.speed ? 700 : 500);
+    skip = () => end(true);
+    tm = setTimeout(() => end(false), rec ? 1300 : cfg.speed ? 700 : 500);
   };
   unlock();
   grow(0);

@@ -103,5 +103,6 @@ export const isCons = (id) => CONS.includes(kindOf(id));
 /** Beschreibung einer Karteninstanz ({ id, st }) oder Id-Hülle ({ id }). */
 export const desc = (p) => {
   const d = D[p.id].d;
-  return typeof d === 'function' ? d({ st: {}, ...p }) : d;
+  // Geschützte Leerzeichen, damit „5 €“ nie umbricht
+  return (typeof d === 'function' ? d({ st: {}, ...p }) : d).replace(/ €/g, '\u00a0€');
 };

@@ -7,8 +7,10 @@ import {
 import { de, today } from '../game/util.js';
 import { cfg, save } from '../storage.js';
 import { render, hint } from './board.js';
+import { ui, icon, tile, badge } from './icons.js';
 
 const $ = (s) => document.querySelector(s);
+const nextTarget = () => targetFor(G.S.round);
 let view = null, arg = null, prev = null;
 
 export function show(v, a) {
@@ -16,6 +18,7 @@ export function show(v, a) {
   arg = a;
   $('#md').classList.add('on');
   draw();
+  $('#sheet').scrollTop = 0;
 }
 export function hide() {
   view = null;
@@ -24,56 +27,55 @@ export function hide() {
 
 function offerHTML(id, attr) {
   const S = G.S, d = D[id];
-  const fresh = !cfg.seen.includes(id);
   const ok = attr === 'pick' ? canAdd(id) : S.money >= d.c && canAdd(id) && S.buys < MAX_BUYS;
-  const rar = rarity(id);
-  return `<div class="pk ${d.k} rar${rar}"><span class="k">${d.k}${rar ? ` · <strong>${RARITY[rar]}</strong>` : ''}</span><b>${d.n}</b><p>${desc({ id })}</p>${fresh ? '<span class="new">neu</span>' : ''}<button data-${attr}="${id}" ${ok ? '' : 'disabled'}>${attr === 'pick' ? 'Nehmen' : `Kaufen · ${d.c} €`}</button></div>`;
+  return `<div class="offer ${d.k}">${icon(id)}<small>${d.k}${cfg.seen.includes(id) ? '' : ' · neu'}</small><b>${d.n}</b>${badge(id)}<p>${desc({ id })}</p><button data-${attr}="${id}" aria-label="${d.n} ${attr === 'pick' ? 'nehmen' : `kaufen für ${d.c} €`}" ${ok ? '' : 'disabled'}>${attr === 'pick' ? 'Nehmen' : `${d.c} €`}</button></div>`;
 }
 
 const V = {
-  mode: () => `<h2>Neuer Run</h2><p class="pay">Wähle einen Spielmodus.${cfg.daily && cfg.daily.d === today() ? ` Heutiger Tagesrekord: ${cfg.daily.best} Runden.` : ''}</p>
-    <div class="modes" style="margin-top:12px">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}</div>
+  mode: () => `<div class="hello"><div class="fan" aria-hidden="true"><i></i><i></i><i></i></div><h2>Stapelkette</h2><p>Stapel bauen, werten, Ketten auslösen.</p></div>
+    <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button data-mode="${k}">${ui(k)}<span><b>${m.n}</b>${m.d}${k === 'daily' && cfg.daily?.d === today() ? ` Heute: ${cfg.daily.best} Runden.` : ''}</span></button>`).join('')}</div>
     ${G.S ? '<div class="row"><button class="ghost" data-back>Zurück</button></div>' : ''}`,
 
   shop: () => {
     const S = G.S, full = S.buys >= MAX_BUYS, pk = S.pack;
-    let offers = S.offers.map((id) => (id ? offerHTML(id, 'buy') : '<div class="pk empty">gekauft</div>')).join('');
-    if (!pk.bought) offers += `<div class="pk pack"><span class="k">Paket</span><b>Überraschungspaket</b><p>Drei zufällige Karten, du nimmst eine davon.</p><button data-pack ${S.money < pk.cost || full ? 'disabled' : ''}>Kaufen · ${pk.cost} €</button></div>`;
-    const choose = pk.choices
-      ? `<h3>Paket geöffnet: wähle eine Karte</h3><div class="offers">${pk.choices.map((id) => offerHTML(id, 'pick')).join('')}</div><div class="row"><button class="ghost" data-nopick>Keine nehmen</button></div>`
-      : '';
-    const mine = [
-      ...S.perks.map((p, j) => ['p', j, D[p.id], desc(p)]),
-      ...S.rules.map((id, j) => ['r', j, D[id], D[id].d]),
-      ...S.cons.map((id, j) => ['u', j, D[id], D[id].d]),
-    ];
-    const list = mine.length
-      ? mine.map(([t, j, d, ds]) => `<div><span><b>${d.n}</b> <small>(${d.k})</small>: ${ds}</span>${t === 'p' ? `<button data-l="${j}" aria-label="nach links" ${j ? '' : 'disabled'}>◀</button><button data-r="${j}" aria-label="nach rechts" ${j < S.perks.length - 1 ? '' : 'disabled'}>▶</button>` : ''}<button data-sell="${t}${j}">+${Math.floor(d.c / 2)} €</button></div>`).join('')
-      : '<p class="pay">Noch keine Karten.</p>';
-    const nb = S.nextBoss ? `Nächste Runde ist eine Boss-Runde: <b>${S.nextBoss.n}</b>. ${S.nextBoss.d}` : `Nächstes Ziel: ${de(targetFor(S.round))} Punkte.`;
-    return `<h2>${S.first ? 'Dein Run beginnt' : 'Laden'}</h2>${(S.pay || []).map((l) => `<p class="pay">${l}</p>`).join('')}
-      <h3>${S.money} € · Käufe ${S.buys}/${MAX_BUYS} · Vorteil ${S.perks.length}/${cfg.slots} · Power ${S.cons.length}/${cfg.cons}</h3>${choose}<div class="offers">${offers}</div>
-      <h3>Deine Karten</h3><div class="mine">${list}</div>
-      <p class="pay" style="margin-top:14px">${nb}</p>
-      <div class="row"><button class="ghost" data-reroll ${S.money < rerollCost() || pk.choices ? 'disabled' : ''}>Neu würfeln · ${rerollCost()} €</button><button class="gold" data-go ${pk.choices ? 'disabled' : ''}>Runde ${S.round} starten</button></div>`;
+    let offers = S.offers.map((id) => (id ? offerHTML(id, 'buy') : '<div class="offer sold">gekauft</div>')).join('');
+    if (!pk.bought) offers += `<div class="offer pack">${ui('gift')}<small>Paket</small><b>Überraschung</b><p>Drei Karten, eine davon darfst du behalten.</p><button data-pack aria-label="Paket kaufen für ${pk.cost} €" ${S.money < pk.cost || full ? 'disabled' : ''}>${pk.cost} €</button></div>`;
+    const nb = S.nextBoss ? `<div class="boss">${ui('crown')}<span>Boss-Runde: <b>${S.nextBoss.n}.</b> ${S.nextBoss.d}</span></div>` : '';
+    const mine = S.perks.map((p, j) => tile(p, `data-item="p${j}"`)).join('') + S.rules.map((id, j) => tile({ id }, `data-item="r${j}"`, 'flat')).join('') + S.cons.map((id, j) => tile({ id }, `data-item="u${j}"`)).join('');
+    const body = pk.choices
+      ? `<h3>Such dir eine aus</h3><div class="offers">${pk.choices.map((id) => offerHTML(id, 'pick')).join('')}</div><div class="row"><button class="ghost" data-nopick>Keine nehmen</button></div>`
+      : `<div class="offers">${offers}</div>`;
+    return `<div class="awning"></div>
+      <div class="shophead"><h2>${S.first ? 'Erster Einkauf' : 'Laden'}</h2><span class="money">${de(S.money)} €</span></div>
+      ${S.pay ? `<ul class="pay">${S.pay.map((l) => `<li>${l}</li>`).join('')}</ul>` : ''}
+      ${body}
+      <h3>Deine Karten <small>Vorteil ${S.perks.length}/${cfg.slots} · Power ${S.cons.length}/${cfg.cons}</small></h3>
+      ${mine ? `<div class="mine">${mine}</div>` : '<p class="pay">Noch keine. Tippe oben auf einen Preis.</p>'}
+      ${nb}
+      <div class="foot"><p>Noch ${MAX_BUYS - S.buys} Käufe · Ziel Runde ${S.round}: <b>${de(nextTarget())}</b></p><div class="row"><button class="ghost" data-reroll ${S.money < rerollCost() || pk.choices ? 'disabled' : ''}>Neu würfeln ${rerollCost()}\u00a0€</button><button class="gold" data-go ${pk.choices ? 'disabled' : ''}>Runde ${S.round} starten</button></div></div>`;
   },
 
-  perk: (j) => {
-    const S = G.S, p = S.perks[j];
-    if (!p) return '';
-    const d = D[p.id];
-    return `<h2>${d.n}</h2><p class="pay">${d.k} · ${desc(p)}</p>
-      <div class="row"><button class="ghost" data-l="${j}" ${j ? '' : 'disabled'}>◀ nach links</button><button class="ghost" data-r="${j}" ${j < S.perks.length - 1 ? '' : 'disabled'}>nach rechts ▶</button></div>
-      <div class="row"><button class="ghost" data-sell="p${j}">Verkaufen · +${Math.floor(d.c / 2)} €</button><button class="gold" data-close>Fertig</button></div>`;
+  // a = Art + Index: p Vorteil, r Regel/Ticket, u Verbrauch
+  perk: (a) => {
+    const S = G.S, t = a[0], j = +a.slice(1);
+    const p = t === 'p' ? S.perks[j] : { id: (t === 'r' ? S.rules : S.cons)[j] };
+    if (!p?.id) return '';
+    const d = D[p.id], inShop = S.phase === 'shop';
+    const chain = t === 'p' && S.perks.length > 1
+      ? `<h3>Reihenfolge der Kette</h3><div class="mine">${S.perks.map((q, k) => tile(q, `data-item="p${k}"`, k === j ? 'cur' : '')).join('')}</div>
+      <div class="row"><button class="ghost" data-l="${j}" ${j ? '' : 'disabled'}>Nach links</button><button class="ghost" data-r="${j}" ${j < S.perks.length - 1 ? '' : 'disabled'}>Nach rechts</button></div>`
+      : '';
+    return `<div class="detail"><span class="tile ${d.k}">${icon(p.id)}</span><div><small>${d.k}</small><h2>${d.n}</h2>${badge(p.id)}</div></div><p>${desc(p)}</p>${chain}
+      <div class="row">${inShop || t === 'p' ? `<button class="ghost" data-sell="${a}">Verkaufen +${Math.floor(d.c / 2)} €</button>` : ''}<button class="gold" data-close>Fertig</button></div>`;
   },
 
   over: () => {
     const S = G.S;
     const done = S.round - 1, pct = Math.floor((S.score / S.target) * 100);
-    const stat = (n, v, best) => `<div><small>${n}</small><span class="num">${v}</span><small>Rekord ${best}</small></div>`;
+    const stat = (n, v, best) => `<div><dt>${n}</dt><dd>${v}<small>Rekord ${best}</small></dd></div>`;
     return `<h2>${done > S.bestBefore ? 'Neuer Rekord!' : 'Run vorbei'}</h2><p class="pay">Runde ${S.round}: ${de(S.score)} von ${de(S.target)} Punkten (${pct} %).${S.mode === 'daily' && cfg.daily ? ` Tagesrekord: ${cfg.daily.best} Runden.` : ''}</p>
-      <div class="hud stats">${stat('Geschaffte Runden', done, cfg.best)}${stat('Beste Wertung', de(S.stats.score), de(cfg.bestScore))}${stat('Längste Kette', de(S.stats.chain), de(cfg.bestChain))}</div>
-      <div class="row"><button class="ghost" data-new>Anderer Modus</button><button class="gold" data-mode="${S.mode}">Gleicher Modus nochmal</button></div>`;
+      <dl class="stats">${stat('Geschaffte Runden', done, cfg.best)}${stat('Beste Wertung', de(S.stats.score), de(cfg.bestScore))}${stat('Längste Kette', de(S.stats.chain), de(cfg.bestChain))}</dl>
+      <div class="row"><button class="ghost" data-new>Anderer Modus</button><button class="gold" data-mode="${S.mode}">Nochmal spielen</button></div>`;
   },
 
   cfg: () => `<h2>Einstellungen</h2>
@@ -82,14 +84,17 @@ const V = {
     <label for="sp">Animationstempo</label><select id="sp"><option value="1.6">gemütlich</option><option value="1">normal</option><option value="0.45">schnell</option><option value="0">sofort</option></select>
     <label class="chk"><input id="so" type="checkbox" ${cfg.sound ? 'checked' : ''}> Töne bei der Wertung</label>
     <p class="pay" style="margin-top:12px">Rekord: ${cfg.best} Runden, beste Wertung ${de(cfg.bestScore)}, längste Kette ${de(cfg.bestChain)}. Solidex: ${cfg.seen.length} von ${Object.keys(D).length} Karten entdeckt.</p>
+    <p class="pay">Eigener Prototyp, angelehnt an Solitaire(ish). Karten, Werte und Balancing sind frei erfunden.</p>
     <div class="row"><button class="ghost" data-dex>Solidex</button><button class="ghost" data-new>Neuer Run</button><button class="gold" data-close>Fertig</button></div>`,
 
-  dex: () => `<h2>Solidex</h2><p class="pay">Gekaufte Karten werden hier festgehalten, auch wenn der Run scheitert.</p>
-    <div class="dex" style="margin-top:12px">${Object.entries(D).map(([id, d]) => (cfg.seen.includes(id) ? `<div><b>${d.n}</b><br>${d.k}</div>` : `<div class="no"><b>???</b><br>${d.k}</div>`)).join('')}</div>
+  dex: () => `<h2>Solidex</h2><p class="pay">Gekaufte Karten bleiben hier, auch wenn der Run scheitert.</p>
+    <div class="dex">${Object.entries(D).map(([id, d]) => (cfg.seen.includes(id) ? `<div><span class="tile ${d.k}">${icon(id)}</span>${d.n}</div>` : '<div class="no"><span class="tile">?</span>Unbekannt</div>')).join('')}</div>
     <div class="row"><button class="gold" data-close>Zurück</button></div>`,
 };
 
 function draw() {
+  $('#md').classList.toggle('full', view === 'shop' || view === 'mode');
+  $('#md').dataset.view = view;
   $('#sheet').innerHTML = V[view](arg);
   if (view === 'cfg') {
     $('#sp').value = String(cfg.speed);
@@ -128,27 +133,30 @@ function onSheet(e) {
   if ('close' in ds) {
     if (view === 'dex') { show('cfg'); return; }
     if (view === 'cfg' && prev) { show(...prev); prev = null; return; }
+    if (view === 'perk' && S.phase === 'shop') { show('shop'); return; }
     hide();
     render();
     return;
   }
+  if ('item' in ds) { show('perk', ds.item); return; }
   if ('go' in ds) {
     S.pay = null;
     dealRound();
     hide();
-    render();
-    hint(S.boss ? 'Boss-Runde: ' + S.boss.n + '.' : 'Tippe eine aufgedeckte Karte an.');
+    render('deal');
+    hint(S.round === 1 ? 'Ziehen oder antippen. Doppeltippen legt automatisch an.' : '');
     return;
   }
   if ('buy' in ds) buy(ds.buy);
   else if ('pack' in ds) buyPack();
   else if ('pick' in ds) { if (canAdd(ds.pick)) add(ds.pick); S.pack.choices = null; }
   else if ('nopick' in ds) S.pack.choices = null;
-  else if ('l' in ds) { const k = movePerk(+ds.l, -1); if (view === 'perk') arg = k; }
-  else if ('r' in ds) { const k = movePerk(+ds.r, 1); if (view === 'perk') arg = k; }
+  else if ('l' in ds) { const k = movePerk(+ds.l, -1); if (view === 'perk') arg = 'p' + k; }
+  else if ('r' in ds) { const k = movePerk(+ds.r, 1); if (view === 'perk') arg = 'p' + k; }
   else if ('reroll' in ds) reroll();
   else if ('sell' in ds) {
-    const id = sell(ds.sell[0], +ds.sell.slice(1), view !== 'shop');
+    const id = sell(ds.sell[0], +ds.sell.slice(1), S.phase === 'play');
+    if (view === 'perk' && S.phase === 'shop') { render(); show('shop'); return; }
     if (view === 'perk') { hide(); render(); hint(`${D[id].n} verkauft.`); return; }
   }
   render();

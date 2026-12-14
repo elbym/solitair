@@ -32,7 +32,8 @@ Vor jedem Commit: `npm test && npm run build` muss grün sein.
 ```
 index.html            Markup-Gerüst (HUD, Leisten, Tisch, Aktionsleiste, Modal)
 src/main.js           Einstieg: initBoard, initModals, initAnim, Modusauswahl
-src/style.css         Alle Styles (CSS-Variablen in :root)
+src/style.css         Alle Styles, Look „Limonade“ (CSS-Variablen in :root)
+src/assets/           Schrift Gabarito (selbst gehostet, OFL)
 src/storage.js        cfg (Einstellungen, Rekorde, Solidex) und laufender Run in localStorage
 src/game/             Spiellogik OHNE DOM, testbar in Node
   state.js            G = { S: aktueller Run, rng: Zufallsgenerator, hist: Rückgängig-Schnappschüsse }
@@ -44,6 +45,8 @@ src/game/             Spiellogik OHNE DOM, testbar in Node
 src/ui/               DOM-Schicht
   board.js            render(), Tisch-Interaktion, Verbrauchskarten, Werten
   drag.js             Drag & Drop (Pointer Events), rendert während des Ziehens nicht neu
+  motion.js           Kartenbewegung: Austeilen, Gleiten, Flug zum Punktestand
+  icons.js            SVG-Symbole, Kurzwerte und Kacheln je Karten-Id, Spielkarten-Motive
   sound.js            Töne per Web Audio (cfg.sound, Standard aus)
   modals.js           Ansichten im Bottom-Sheet: mode, shop, perk, over, cfg, dex
   anim.js             Wertungsanimation (Schritt für Schritt, überspringbar)
@@ -107,6 +110,7 @@ Wer die Engine absichtlich ändert, passt den Referenzwert bewusst an und nennt 
 
 **Neue Vorteilskarte:** Eintrag in `D` ergänzen (`n`, `k`, `c`, `d`, Hook, optional `rar`: 1 selten, 2 episch). Hooks geben bei Auslösung einen
 kurzen deutschen Text zurück (`'+5 Chips'`, `'×2 Mult'`), sonst `false`. Für neue Mechaniken einen Test ergänzen.
+Dazu Symbol und Kurzwert in `CARD` (`src/ui/icons.js`) eintragen.
 Ids sind dauerhaft (Solidex in localStorage), also nie umbenennen.
 
 **Neue Regel/Ticket:** Eintrag in `D` mit `k: 'Regel'`/`'Ticket'`, Wirkung an der passenden Stelle über
@@ -127,6 +131,14 @@ nie stillschweigend verwerfen.
 - Touch-Ziele mindestens 44 px, Fokus sichtbar, `prefers-reduced-motion` respektieren.
 - localStorage-Zugriffe nur in `try/catch`.
 
+## Gestaltung
+
+- Heller Look ohne Dunkelmodus. Flächen statt Rahmen, Schatten und Verläufe.
+- Zitronengelb (`--lemon`) nur für die Hauptaktion einer Ansicht und kleine Details.
+- Jede Kartenart hat eine Vollfarbe (`--bg`/`--fg` in `style.css`), Textkontrast mindestens 4,5:1.
+- Symbole als SVG in `icons.js`, keine Emojis. Kacheln zeigen nur Symbol und Kurzwert, Details beim Antippen.
+- Der Tisch hat Vorrang: keine Platzhalter für leere Slots, Bedienhinweise nur in Runde 1.
+
 ## Rechtliches
 
 Eigener Nachbau der Mechanik. **Keine** Grafiken, Kartentexte, Namen oder Logos aus *Solitaire(ish)*
@@ -143,4 +155,3 @@ Sortiert nach Wert für das Spiel:
 4. Freischaltung neuer Karten durch Aktionen (z. B. „Stapel mit drei Königen werten“).
 5. Klären: gestrichelte Wertungslinie und „3▶“-Zähler am Nachziehstapel im Original. Bisher nicht umgesetzt.
 6. Haptik (`navigator.vibrate` gibt es auf iOS nicht, also optional).
-7. Schrift selbst hosten statt Google Fonts (Datenschutz, offline).

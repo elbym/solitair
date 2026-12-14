@@ -137,6 +137,7 @@ nie stillschweigend verwerfen.
 - Zitronengelb (`--lemon`) nur für die Hauptaktion einer Ansicht und kleine Details.
 - Jede Kartenart hat eine Vollfarbe (`--bg`/`--fg` in `style.css`), Textkontrast mindestens 4,5:1.
 - Symbole als SVG in `icons.js`, keine Emojis. Kacheln zeigen nur Symbol und Kurzwert, Details beim Antippen.
+- Große Fenster: Tischbreite folgt der Fensterhöhe (`dvh`), ab 1000 px im Querformat stehen Punktestand und Vorteilskarten links vom Tisch (Ende von `style.css`).
 - Der Tisch hat Vorrang: keine Platzhalter für leere Slots, Bedienhinweise nur in Runde 1.
 
 ## Rechtliches

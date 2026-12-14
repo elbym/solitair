@@ -74,7 +74,7 @@ export function renderBoard(how) {
     .map((col, ci) => {
       // Lange Spalten enger legen, damit sie über der Aktionsleiste enden.
       const ups = col.slice(0, -1).filter((c) => c.up).length, downs = Math.max(0, col.length - 1 - ups);
-      const up = Math.max(Math.min(cw * 0.42, 25), Math.min(upMax, (room - ch - downs * dn) / (ups || 1)));
+      const up = Math.max(Math.min(cw * 0.42, Math.max(25, cw * 0.21)), Math.min(upMax, (room - ch - downs * dn) / (ups || 1)));
       let y = 0, h = '';
       if (!col.length) h = `<div class="cd slot" style="top:0" data-c="${ci}"></div>`;
       col.forEach((c, i) => {

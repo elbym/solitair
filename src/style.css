@@ -184,3 +184,26 @@ select{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--mu
 
 @media (forced-colors:active){.cd,.tile,.offer,.modes button,.act,.sheet,button{border:1px solid CanvasText}.cd.sel,.col.ok .cd:last-child,.cd.slot.ok{outline:3px solid Highlight}}
 @media (min-width:700px){.wrap{padding-top:16px}.md:not(.full){align-items:center}.md:not(.full) .sheet{border-radius:26px;width:520px}}
+
+/* Große Fenster: Der Tisch wächst mit. Seine Breite richtet sich nach der Fensterhöhe, damit auch
+   lange Spalten über der Aktionsleiste enden (7 Kartenbreiten breit, rund 6 hoch). */
+@media (min-width:700px){
+  .wrap,.act .in{max-width:max(640px,112dvh - 340px)}
+  .act .in{padding:0 12px}
+  .cd .r{font-size:min(40cqw,max(24px,20cqw))}
+  .md.full .sheet{width:min(100%,1118px)}
+  .offers{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .modes{grid-template-columns:1fr 1fr}
+  .modes button:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* Querformat: Punktestand und Vorteilskarten links, Tisch rechts über die ganze Höhe. */
+@media (min-width:1000px) and (orientation:landscape){
+  .wrap{max-width:none;display:grid;grid-template-columns:280px minmax(0,max(480px,112dvh - 110px));grid-template-rows:repeat(4,auto) 1fr;justify-content:center;column-gap:28px;padding-bottom:80px}
+  .wrap>*{grid-column:1}
+  .wrap>.table{grid-area:1/2/-1/3}
+  .act .in{max-width:calc(max(480px,112dvh - 110px) + 332px)}
+  .deck{margin-top:0}
+  .strip,#rail,#rules{flex-wrap:wrap;flex-shrink:1}
+  .strip{align-content:start;overflow:visible;margin:0;padding:16px 0 0}
+  #slotInfo{flex-basis:100%}
+}

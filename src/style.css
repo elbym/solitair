@@ -4,13 +4,13 @@
 @font-face{font-family:Gabarito;src:url(./assets/gabarito.woff2) format('woff2');font-weight:400 900;font-display:swap}
 :root{
   color-scheme:light dark;
-  --sky:#CDEBF2;--sky2:#B3DFEA;--ink:#17324D;--navy:#17324D;--mut:#3F5B73;--white:#fff;
+  --sky:#CDEBF2;--sky2:#B3DFEA;--ink:#17324D;--navy:#17324D;--black:var(--ink);--mut:#3F5B73;--white:#fff;
   --melon:#D4304A;--lemon:#FFD93B;--pink:#FFDDE1;--sea:#2563C9;--line:rgba(23,50,77,.24);
   --lemonback:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='7.5' fill='%23FFD93B'/%3E%3Cpath d='M11 4.5v13M5.4 7.8l11.2 6.4M16.6 7.8 5.4 14.2' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E")
 }
 /* Dunkelmodus folgt dem System. --white ist die Fläche (Karten, Bögen), --ink die Schrift, --navy bleibt dunkel für Schrift auf Gelb/Orange/Rosa. */
 @media (prefers-color-scheme:dark){
-  :root{--sky:#0F2233;--sky2:#16304A;--ink:#E8F1F8;--mut:#A3B9CC;--white:#1C3852;--melon:#FF7D8E;--pink:#3A2433;--line:rgba(232,241,248,.2)}
+  :root{--sky:#0F2233;--sky2:#16304A;--ink:#E8F1F8;--black:#A9C1D6;--mut:#A3B9CC;--white:#1C3852;--melon:#FF7D8E;--pink:#3A2433;--line:rgba(232,241,248,.2)}
   .boss{background:var(--sky2);color:var(--ink)}
   .ov{background:#23435F}
 }
@@ -72,7 +72,7 @@ h1{flex:1;font-size:19px;font-weight:800;letter-spacing:-.01em}
 #cons .tile{height:min(var(--ch,58px),76px);width:54px;font-size:12px}
 #cols{margin-top:14px}
 .col,.pile{position:relative}
-.cd{position:absolute;left:0;width:100%;aspect-ratio:5/7;border-radius:7px;background:var(--white);color:var(--ink);box-shadow:0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none;container-type:inline-size;transition:translate .12s}
+.cd{position:absolute;left:0;width:100%;aspect-ratio:5/7;border-radius:7px;background:var(--white);color:var(--black);box-shadow:0 0 0 1px var(--line);touch-action:manipulation;user-select:none;-webkit-user-select:none;container-type:inline-size;transition:translate .12s}
 .cd.red{color:var(--melon)}
 .cd .r{position:absolute;top:2px;left:4px;display:flex;align-items:center;gap:1px;font-size:min(40cqw,24px);font-weight:700;line-height:1.05;letter-spacing:-.05em}
 .su{width:.72em;height:.72em;fill:currentColor;flex:none}

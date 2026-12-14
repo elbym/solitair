@@ -33,16 +33,18 @@ Vor jedem Commit: `npm test && npm run build` muss grün sein.
 index.html            Markup-Gerüst (HUD, Leisten, Tisch, Aktionsleiste, Modal)
 src/main.js           Einstieg: initBoard, initModals, initAnim, Modusauswahl
 src/style.css         Alle Styles (CSS-Variablen in :root)
-src/storage.js        cfg (Einstellungen, Rekorde, Solidex) in localStorage
+src/storage.js        cfg (Einstellungen, Rekorde, Solidex) und laufender Run in localStorage
 src/game/             Spiellogik OHNE DOM, testbar in Node
-  state.js            G = { S: aktueller Run, rng: Zufallsgenerator }
+  state.js            G = { S: aktueller Run, rng: Zufallsgenerator, hist: Rückgängig-Schnappschüsse }
   util.js             Symbole, Formatierung, seeded RNG, shuffle
   cards.js            D = alle Kartendefinitionen (+ Hilfsfunktionen kindOf, isSlot, desc)
   rules.js            Legeregeln: canOn, emptyOk, runOk, chipVal, has, count
   scoring.js          evaluate(): Wertung inkl. Ketten-Engine
-  run.js              Run/Runde/Laden: newRun, dealRound, settle, buy, sell, reroll …
+  run.js              Run/Runde/Laden: newRun, dealRound, scoreStack, settle, buy, undo, saveRun …
 src/ui/               DOM-Schicht
   board.js            render(), Tisch-Interaktion, Verbrauchskarten, Werten
+  drag.js             Drag & Drop (Pointer Events), rendert während des Ziehens nicht neu
+  sound.js            Töne per Web Audio (cfg.sound, Standard aus)
   modals.js           Ansichten im Bottom-Sheet: mode, shop, perk, over, cfg, dex
   anim.js             Wertungsanimation (Schritt für Schritt, überspringbar)
 tests/                Vitest, nur gegen src/game
@@ -58,6 +60,8 @@ Es fließen nur eigene, feste Texte in `innerHTML`. Falls je Nutzereingaben ange
 | Feld | Bedeutung |
 |---|---|
 | `mode` | `easy` · `hidden` · `half` · `noten` · `daily` |
+| `phase` | `shop` · `play` · `over`, bestimmt die Ansicht nach dem Neuladen |
+| `day`, `bestBefore`, `stats`, `cursed` | Starttag, Rekord vor dem Run, beste Wertung/Kette, schon gezogene Flüche |
 | `round`, `target`, `score`, `w` | Runde, Ziel, Punkte dieser Runde, übrige Wertungen |
 | `money`, `buys`, `reroll`, `offers`, `pack`, `pay` | Laden-Zustand |
 | `perks` | Vorteilskarten-Instanzen `{ id, uid, st }`. `st` = eigener Zustand (z. B. Efeu-Wachstum) |
@@ -79,9 +83,15 @@ Karte auf dem Tisch: `{ r: 1–13, s: 0–3 (♠♥♦♣), up: bool }`, Joker: 
 | `Power` | Verbrauch (`cfg.cons`) | `use: 'now' \| 'col'`, `apply()` |
 | `Schalter` | Verbrauch | `use: 'card'`, ändert Wert/Farbe einer liegenden Karte |
 
+Der Run wird bei jedem `render()` gespeichert und muss deshalb JSON-tauglich bleiben (keine Funktionen in `G.S`).
+`scoreStack()` übernimmt das Ergebnis **vor** der Animation, damit Neuladen die Wertung nicht wiederholt.
+
+**Rückgängig:** Vor jedem Zug `checkpoint()` aufrufen. Wird eine unbekannte Karte aufgedeckt, gewertet oder verkauft,
+`G.hist = []` setzen: Diese Züge sind endgültig. Neue Tischfelder in `UNDO_KEYS` ergänzen.
+
 ### Ketten-Engine (`evaluate` in `scoring.js`)
 
-1. Grund-Mult = Kartenanzahl. Für jede Karte: Chips addieren, dann alle `card`-Hooks von links nach rechts.
+1. Grund-Mult = Kartenanzahl (Fluch „Dämpfer“: die Hälfte). Für jede Karte: Chips addieren, dann alle `card`-Hooks von links nach rechts.
 2. Danach alle `stack`-Hooks, dann alle `end`-Hooks.
 3. Jede primäre Auslösung startet eine **Kaskade** (`Set` mit dem Index der Karte). Löst Karte *i* aus:
    - alle `passive`-Karten bekommen ihren Bonus (zählt nicht als Auslösung),
@@ -95,7 +105,7 @@ Wer die Engine absichtlich ändert, passt den Referenzwert bewusst an und nennt 
 
 ## Rezepte
 
-**Neue Vorteilskarte:** Eintrag in `D` ergänzen (`n`, `k`, `c`, `d`, Hook). Hooks geben bei Auslösung einen
+**Neue Vorteilskarte:** Eintrag in `D` ergänzen (`n`, `k`, `c`, `d`, Hook, optional `rar`: 1 selten, 2 episch). Hooks geben bei Auslösung einen
 kurzen deutschen Text zurück (`'+5 Chips'`, `'×2 Mult'`), sonst `false`. Für neue Mechaniken einen Test ergänzen.
 Ids sind dauerhaft (Solidex in localStorage), also nie umbenennen.
 
@@ -106,7 +116,7 @@ Ids sind dauerhaft (Solidex in localStorage), also nie umbenennen.
 
 **Neuer Spielmodus:** `MODES` in `run.js` und `dealRound()` erweitern.
 
-**Gespeicherte Daten:** Schlüssel `stapelkette.v1`. Bei Formatänderungen alte Daten weiter laden oder migrieren,
+**Gespeicherte Daten:** Schlüssel `stapelkette.v1` (Einstellungen, Rekorde) und `stapelkette.run.v1` (laufender Run). Bei Formatänderungen alte Daten weiter laden oder migrieren,
 nie stillschweigend verwerfen.
 
 ## Konventionen
@@ -126,14 +136,11 @@ Eigener Nachbau der Mechanik. **Keine** Grafiken, Kartentexte, Namen oder Logos 
 
 Sortiert nach Wert für das Spiel:
 
-1. **Balancing:** Zielkurve (`targetFor`), Preise und Kartenwerte. Mit vielen Slots wird es schnell zu leicht.
-   Idee: Zielkurve an `cfg.slots` koppeln oder einen Schwierigkeitsregler anbieten.
-2. **Drag & Drop** zusätzlich zum Antippen (Pointer Events, Touch-tauglich).
-3. **Speichern des laufenden Runs** (Fortsetzen nach Neuladen). Dafür `G.S` serialisieren und Funktionen
-   in Karten über Ids auflösen.
-4. **PWA:** Manifest und Service Worker (z. B. `vite-plugin-pwa`), damit es auf dem iPhone vom Homescreen offline läuft.
-5. Tägliche Ziele, Streaks, Levelaufstieg und freischaltbare Hintergründe (wie im Original).
-6. Freischaltung neuer Karten durch Aktionen (z. B. „Stapel mit drei Königen werten“).
-7. Klären: gestrichelte Wertungslinie und „3▶“-Zähler am Nachziehstapel im Original. Bisher nicht umgesetzt.
-8. Sound und Haptik (`navigator.vibrate` gibt es auf iOS nicht, also optional).
-9. Schrift selbst hosten statt Google Fonts (Datenschutz, offline).
+1. **Balancing:** Zielkurve ist `150 × 1,85^(r-1)`. Offen: Kurve an `cfg.slots` koppeln oder Schwierigkeitsregler,
+   denn mit 5 Slots ist Runde 9 deutlich schwerer als mit 10 oder 20.
+2. **PWA:** Manifest und Service Worker (z. B. `vite-plugin-pwa`), damit es auf dem iPhone vom Homescreen offline läuft.
+3. Tägliche Ziele, Streaks, Levelaufstieg und freischaltbare Hintergründe (wie im Original).
+4. Freischaltung neuer Karten durch Aktionen (z. B. „Stapel mit drei Königen werten“).
+5. Klären: gestrichelte Wertungslinie und „3▶“-Zähler am Nachziehstapel im Original. Bisher nicht umgesetzt.
+6. Haptik (`navigator.vibrate` gibt es auf iOS nicht, also optional).
+7. Schrift selbst hosten statt Google Fonts (Datenschutz, offline).

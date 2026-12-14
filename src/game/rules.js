@@ -20,6 +20,10 @@ export function canOn(low, up) {
 export const emptyOk = (c) =>
   c.wild || has('r_frei') || (G.S.boss?.id === 'rev' ? c.r === 1 : c.r === 13);
 
+/** Spalten, auf die eine Folge mit unterster Karte `card` passt (ohne die Herkunftsspalte `from`). */
+export const targets = (card, from = -1) =>
+  G.S.cols.flatMap((col, i) => (i !== from && (col.length ? canOn(col[col.length - 1], card) : emptyOk(card)) ? [i] : []));
+
 /** Ist die Folge ab Index i bis zum Spaltenende aufgedeckt und gültig gestapelt? */
 export function runOk(col, i) {
   for (let k = i; k < col.length; k++) {
@@ -29,12 +33,17 @@ export function runOk(col, i) {
   return true;
 }
 
-/** Oberste Karte einer Spalte aufdecken, falls verdeckt. */
+/** Wie oft der Nachziehstapel neu durchlaufen werden darf. */
+export const maxPasses = () => (has('r_stock') ? Infinity : G.S.boss?.id === 'einbahn' ? 0 : 2);
+
+/** Oberste Karte einer Spalte aufdecken, falls verdeckt. Gibt true zurück, wenn etwas aufgedeckt wurde. */
 export const flip = (col) => {
   const t = col[col.length - 1];
-  if (t && !t.up) t.up = true;
+  if (!t || t.up) return false;
+  t.up = true;
+  return true;
 };
 
-/** Chips einer Karte: Ass 11, Bildkarten 10, Joker 0; Fluch "Kopfsteuer" setzt Bildkarten auf 0. */
+/** Chips einer Karte: Ass 11, Bildkarten 10, Joker 0; die Flüche "Kopfsteuer" und "Rotsperre" setzen Bildkarten bzw. rote Karten auf 0. */
 export const chipVal = (c) =>
-  c.wild ? 0 : G.S.boss?.id === 'kopf' && c.r > 10 ? 0 : c.r === 1 ? 11 : Math.min(c.r, 10);
+  c.wild ? 0 : G.S.boss?.id === 'kopf' && c.r > 10 ? 0 : G.S.boss?.id === 'rot' && red(c) ? 0 : c.r === 1 ? 11 : Math.min(c.r, 10);

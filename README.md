@@ -8,10 +8,10 @@ Slots für Vorteilskarten ist frei einstellbar (1–20 statt 5). So sind deutlic
 
 ## Spielprinzip
 
-- **Stapeln:** absteigend und in abwechselnden Farben. Verschieben geht so: Karte antippen, dann das Ziel antippen.
+- **Stapeln:** absteigend und in abwechselnden Farben. Karten ziehen oder Karte und Ziel antippen, gültige Ziele leuchten. Doppeltippen legt an, wenn genau ein Platz passt. ↶ nimmt Züge zurück, außer beim Aufdecken und Werten.
 - **Werten:** Eine gültige Folge auswählen und „Werten“ tippen. Die Punkte sind **Chips × Mult**. Chips ergeben sich aus den Kartenwerten (Ass 11, Bildkarten 10), der Grund-Mult ist die Kartenanzahl.
 - **Runden:** 3 Wertungen pro Runde, das Ziel steigt. Jede 3. Runde ist eine Boss-Runde, in der der König die Regeln verflucht. Wer Runde 9 schafft, hat den König besiegt, danach geht es endlos weiter.
-- **Laden:** Nach jeder Runde gibt es Geld plus Zinsen. Pro Laden sind bis zu 4 Käufe möglich, dazu Neu würfeln, Überraschungspakete und Verkaufen.
+- **Laden:** Nach jeder Runde gibt es Geld plus Zinsen. Wer das Ziel doppelt oder fünffach übertrifft, bekommt 2 € oder 5 € extra. Seltene und epische Karten tauchen seltener auf. Pro Laden sind bis zu 4 Käufe möglich, dazu Neu würfeln, Überraschungspakete und Verkaufen.
 
 ### Kartenarten
 
@@ -63,7 +63,7 @@ Im Projektordner `claude` starten. Ein guter erster Auftrag:
 
 > Lies CLAUDE.md und README.md. Führe `npm install`, `npm test` und `npm run build` aus und prüfe, dass alles grün ist.
 > Richte dann das Git-Repository ein und bereite den ersten Push für GitHub Pages vor. Danach arbeiten wir den
-> Backlog in CLAUDE.md ab, beginnend mit Drag & Drop und dem Speichern des laufenden Runs.
+> Backlog in CLAUDE.md ab, beginnend mit dem Balancing und der PWA.
 
 ## Lizenz
 

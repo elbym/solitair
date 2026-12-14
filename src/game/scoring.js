@@ -7,7 +7,8 @@ import { lab } from './util.js';
 export const MAX_TRIGGERS = 600;
 
 /**
- * Wertet einen Stapel aus. Punkte = floor(chips × mult), Grund-Mult = Kartenanzahl.
+ * Wertet einen Stapel aus. Punkte = floor(chips × mult), Grund-Mult = Kartenanzahl
+ * (Fluch "Dämpfer": die Hälfte, aufgerundet).
  *
  * Ablauf: für jede Karte (Joker ausgenommen) alle card-Hooks links nach rechts,
  * dann alle stack-Hooks, dann alle end-Hooks.
@@ -24,14 +25,15 @@ export const MAX_TRIGGERS = 600;
  */
 export function evaluate(cards, dry) {
   const S = G.S;
-  const x = { chips: 0, mult: cards.length, n: cards.length, cards, money: 0, fires: 0, dry };
+  const base = S.boss?.id === 'daempf' ? Math.ceil(cards.length / 2) : cards.length;
+  const x = { chips: 0, mult: base, n: cards.length, cards, money: 0, fires: 0, dry };
   const steps = [];
   const P = S.perks;
   let guard = 0;
   const off = (j) => S.boss?.id === 'stumm' && j === 0;
   const snap = (i, t) => steps.push({ i, t, c: x.chips, m: x.mult });
 
-  snap(-1, `${cards.length} Karten: Grund-Mult ${cards.length}`);
+  snap(-1, `${cards.length} Karten: Grund-Mult ${base}`);
 
   function fire(i, run, cas) {
     if (++guard > MAX_TRIGGERS || off(i)) return;

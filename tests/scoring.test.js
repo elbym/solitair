@@ -98,9 +98,9 @@ describe('Regeln', () => {
 
 describe('Run', () => {
   it('Ziele steigen, Boss-Runden sind schwerer', () => {
-    expect(targetFor(1)).toBe(120);
-    expect(targetFor(2)).toBe(180);
-    expect(targetFor(3)).toBe(340);
+    expect(targetFor(1)).toBe(150);
+    expect(targetFor(2)).toBe(280);
+    expect(targetFor(3)).toBe(640);
   });
   it('Modi teilen passend aus', () => {
     dealRound();

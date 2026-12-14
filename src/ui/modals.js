@@ -1,5 +1,5 @@
 import { G } from '../game/state.js';
-import { D, desc } from '../game/cards.js';
+import { D, RARITY, rarity, desc } from '../game/cards.js';
 import {
   MODES, MAX_BUYS, targetFor, rerollCost, canAdd,
   newRun, dealRound, prepareShop, buy, buyPack, reroll, sell, movePerk, add,
@@ -26,7 +26,8 @@ function offerHTML(id, attr) {
   const S = G.S, d = D[id];
   const fresh = !cfg.seen.includes(id);
   const ok = attr === 'pick' ? canAdd(id) : S.money >= d.c && canAdd(id) && S.buys < MAX_BUYS;
-  return `<div class="pk ${d.k}"><span class="k">${d.k}</span><b>${d.n}</b><p>${desc({ id })}</p>${fresh ? '<span class="new">neu</span>' : ''}<button data-${attr}="${id}" ${ok ? '' : 'disabled'}>${attr === 'pick' ? 'Nehmen' : `Kaufen · ${d.c} €`}</button></div>`;
+  const rar = rarity(id);
+  return `<div class="pk ${d.k} rar${rar}"><span class="k">${d.k}${rar ? ` · <strong>${RARITY[rar]}</strong>` : ''}</span><b>${d.n}</b><p>${desc({ id })}</p>${fresh ? '<span class="new">neu</span>' : ''}<button data-${attr}="${id}" ${ok ? '' : 'disabled'}>${attr === 'pick' ? 'Nehmen' : `Kaufen · ${d.c} €`}</button></div>`;
 }
 
 const V = {
@@ -68,14 +69,19 @@ const V = {
 
   over: () => {
     const S = G.S;
-    return `<h2>Run vorbei</h2><p class="pay">Ziel ${de(S.target)} verfehlt mit ${de(S.score)} Punkten. Geschaffte Runden: ${S.round - 1}, Rekord: ${cfg.best}.${S.mode === 'daily' ? ` Tagesrekord: ${cfg.daily.best}.` : ''}</p><div class="row"><button class="gold" data-new>Neuer Run</button></div>`;
+    const done = S.round - 1, pct = Math.floor((S.score / S.target) * 100);
+    const stat = (n, v, best) => `<div><small>${n}</small><span class="num">${v}</span><small>Rekord ${best}</small></div>`;
+    return `<h2>${done > S.bestBefore ? 'Neuer Rekord!' : 'Run vorbei'}</h2><p class="pay">Runde ${S.round}: ${de(S.score)} von ${de(S.target)} Punkten (${pct} %).${S.mode === 'daily' && cfg.daily ? ` Tagesrekord: ${cfg.daily.best} Runden.` : ''}</p>
+      <div class="hud stats">${stat('Geschaffte Runden', done, cfg.best)}${stat('Beste Wertung', de(S.stats.score), de(cfg.bestScore))}${stat('Längste Kette', de(S.stats.chain), de(cfg.bestChain))}</div>
+      <div class="row"><button class="ghost" data-new>Anderer Modus</button><button class="gold" data-mode="${S.mode}">Gleicher Modus nochmal</button></div>`;
   },
 
   cfg: () => `<h2>Einstellungen</h2>
     <label for="sl">Vorteilskarten-Slots: <b id="slv">${cfg.slots}</b> <small>(Original: 5)</small></label><input id="sl" type="range" min="1" max="20" value="${cfg.slots}">
     <label for="sc">Slots für Power- und Schalterkarten: <b id="scv">${cfg.cons}</b></label><input id="sc" type="range" min="1" max="8" value="${cfg.cons}">
     <label for="sp">Animationstempo</label><select id="sp"><option value="1.6">gemütlich</option><option value="1">normal</option><option value="0.45">schnell</option><option value="0">sofort</option></select>
-    <p class="pay" style="margin-top:12px">Rekord: ${cfg.best} Runden. Solidex: ${cfg.seen.length} von ${Object.keys(D).length} Karten entdeckt.</p>
+    <label class="chk"><input id="so" type="checkbox" ${cfg.sound ? 'checked' : ''}> Töne bei der Wertung</label>
+    <p class="pay" style="margin-top:12px">Rekord: ${cfg.best} Runden, beste Wertung ${de(cfg.bestScore)}, längste Kette ${de(cfg.bestChain)}. Solidex: ${cfg.seen.length} von ${Object.keys(D).length} Karten entdeckt.</p>
     <div class="row"><button class="ghost" data-dex>Solidex</button><button class="ghost" data-new>Neuer Run</button><button class="gold" data-close>Fertig</button></div>`,
 
   dex: () => `<h2>Solidex</h2><p class="pay">Gekaufte Karten werden hier festgehalten, auch wenn der Run scheitert.</p>
@@ -90,7 +96,17 @@ function draw() {
     $('#sl').addEventListener('input', (e) => { cfg.slots = +e.target.value; $('#slv').textContent = cfg.slots; save(); render(); });
     $('#sc').addEventListener('input', (e) => { cfg.cons = +e.target.value; $('#scv').textContent = cfg.cons; save(); render(); });
     $('#sp').addEventListener('change', (e) => { cfg.speed = +e.target.value; save(); });
+    $('#so').addEventListener('change', (e) => { cfg.sound = e.target.checked; save(); });
   }
+}
+
+/** Gespeicherten Run anzeigen (G.S ist schon geladen). */
+export function resume() {
+  const S = G.S;
+  $('#modeTag').textContent = MODES[S.mode].n;
+  render();
+  if (S.phase === 'shop') show('shop');
+  else hint('Weiter geht’s: Runde ' + S.round + '.');
 }
 
 function startRun(mode) {
@@ -107,7 +123,7 @@ function onSheet(e) {
   const ds = t.dataset, S = G.S;
   if ('mode' in ds) { prev = null; startRun(ds.mode); return; }
   if ('new' in ds) { prev = null; show('mode'); return; }
-  if ('back' in ds) { if (prev) show(...prev); else hide(); prev = null; return; }
+  if ('back' in ds) { if (prev) show(...prev); else if (S.phase !== 'play') show(S.phase); else hide(); prev = null; return; }
   if ('dex' in ds) { show('dex'); return; }
   if ('close' in ds) {
     if (view === 'dex') { show('cfg'); return; }

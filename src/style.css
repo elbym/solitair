@@ -1,0 +1,97 @@
+/* Stapelkette – Styles. Farben und Schrift siehe :root. */
+/* VOICE: verspielt, aber aufgeräumt, wie ein guter Kartentisch.
+   IDEA: Filztisch im Spielsalon, Vorteilskarten als Leiste über dem Tisch.
+   PICTURE: das Spielfeld selbst; Kettenauslösungen blinken in der Leiste.
+   COLOUR and TYPE: Filzgrün, Elfenbein-Karten, Gold als Akzent; Fredoka für Zahlen, Nunito für Text.
+   LAYOUT: HUD, Kartenleisten, Tisch, feste Aktionsleiste unten. */
+:root{color-scheme:light dark;--felt:light-dark(#1f6b4a,#134631);--felt2:light-dark(#145238,#0b2a1e);--ink:#f4f1e8;--mut:rgba(244,241,232,.74);--card:#fbfaf6;--cink:#1c1d22;--red:#c8352d;--gold:#f2c14e;--panel:rgba(6,30,20,.6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 70% at 50% 0%,var(--felt),var(--felt2)) fixed;color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.num{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:780px;margin:0 auto;padding:12px max(3vw,10px) 130px}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+h1{font:700 26px/1.05 Fredoka,sans-serif;margin:0}
+h1 span{color:var(--gold)}
+#modeTag{font-size:13px;color:var(--mut);margin-left:8px;font-family:Nunito,sans-serif;font-weight:600}
+.icon{background:var(--panel);color:var(--ink);width:44px;padding:0;font-size:20px}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.hud div{background:var(--panel);border-radius:10px;padding:6px 8px}
+.hud small{display:block;color:var(--mut);font-size:13px}
+.hud .num{font-size:20px;line-height:1.1;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.15);margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.boss{background:#3a1420;border:1px solid #a3344a;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+.boss b{color:#ffb4c0}
+.railh{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:13px}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.pk{flex:0 0 116px;scroll-snap-align:start;min-height:96px;border-radius:10px;background:#f7f0dc;color:#2b2416;padding:7px 8px;font-size:13px;line-height:1.28;position:relative;border-top:5px solid #c9a24a;text-align:left;cursor:pointer}
+.pk b{display:block;font:600 14px/1.15 Fredoka,sans-serif;margin-bottom:3px}
+.pk .k{display:block;font-size:11px;opacity:.6;line-height:1.2}
+.pk .new{position:absolute;right:6px;bottom:4px;font-size:11px;font-weight:700;color:#c8352d}
+.pk.Kette{border-top-color:#3d7bd9}.pk.Geld{border-top-color:#2f9e5a}
+.pk.Regel{background:#dfe8fb;border-top-color:#1f4fb0}.pk.Ticket{background:#f3e7cf;border-top-color:#8a5a2b}
+.pk.Power{background:#fde3e1;border-top-color:#d33a2c}.pk.Schalter{background:#fff;border-top-color:#222}
+.pk.off{opacity:.35}.pk.armed{outline:3px solid var(--gold);transform:translateY(-3px)}
+.pk.empty{background:transparent;border:2px dashed rgba(255,255,255,.22);color:var(--mut);display:grid;place-items:center;font-size:13px;cursor:default}
+.pk.flash{animation:fl .28s ease-out}
+@keyframes fl{0%{transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 3px var(--gold),0 6px 18px rgba(242,193,78,.6)}100%{transform:none}}
+.small .pk{flex-basis:104px;min-height:78px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{background:rgba(255,255,255,.12);color:var(--ink);border-radius:999px;min-height:34px;padding:0 12px;font-size:13px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.col,.pile{position:relative}
+.cd{position:absolute;left:0;width:100%;aspect-ratio:5/7;border-radius:6px;background:var(--card);color:var(--cink);box-shadow:0 1px 0 rgba(0,0,0,.3),0 3px 8px rgba(0,0,0,.25);font-family:Fredoka,sans-serif;user-select:none;-webkit-user-select:none;transition:transform .12s}
+.cd .r{position:absolute;top:3px;left:4px;font-size:clamp(12px,3.3vw,17px);font-weight:600;line-height:1;white-space:nowrap}
+.cd .r small{font-size:.85em;margin-left:1px}
+.cd .s{position:absolute;right:5px;bottom:3px;font-size:clamp(17px,5.4vw,30px);line-height:1}
+.cd.red{color:var(--red)}
+.cd.wild{background:linear-gradient(160deg,#fff6d6,#f2c14e);color:#6a4a00}
+.cd.down,.cd.stock{background:repeating-linear-gradient(45deg,#7a1f2b 0 4px,#8f2a36 4px 8px);border:2px solid #efe6d2}
+.cd.stock{display:grid;place-items:center;color:#fff;font-size:15px}
+.cd.sel{outline:3px solid var(--gold);transform:translateY(-3px)}
+.cd.slot{background:transparent;border:2px dashed rgba(255,255,255,.25);box-shadow:none;display:grid;place-items:center;color:var(--mut);font:600 11px/1.1 Nunito,sans-serif;text-align:center}
+.side{align-self:start;font-size:13px;color:var(--mut);padding-left:4px}
+#cols{margin-top:14px}
+.note{font-size:13px;color:var(--mut);margin-top:18px}
+.act{position:fixed;left:0;right:0;bottom:0;background:rgba(4,22,14,.92);backdrop-filter:blur(6px);padding:10px max(3vw,10px) calc(10px + env(safe-area-inset-bottom))}
+.act .in{max-width:780px;margin:0 auto;display:flex;gap:10px;align-items:center}
+#hint{flex:1;font-size:14px;color:var(--mut)}
+.gold{background:var(--gold);color:#2b2008;font-weight:700}
+.ghost{background:rgba(255,255,255,.12);color:var(--ink)}
+.ov{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);width:min(92vw,420px);background:#0d1f17;border:2px solid var(--gold);border-radius:14px;padding:12px 14px;text-align:center;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ov.on{display:block}
+.ov .big{font:700 34px/1.1 Fredoka,sans-serif;white-space:nowrap}
+.ov .big .c{color:#7cc4ff}.ov .big .m{color:#ff8a7a}
+#ovT{min-height:22px;font-size:14px;color:var(--mut)}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.md.on{display:flex}
+.sheet{background:#10291d;width:min(100%,720px);max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px max(4vw,14px) calc(18px + env(safe-area-inset-bottom));border-top:3px solid var(--gold)}
+.sheet h2{font:700 28px/1.1 Fredoka,sans-serif;margin:0 0 6px}
+.sheet h3{font:600 17px Fredoka,sans-serif;margin:16px 0 8px}
+.offers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.offers .pk{flex:none;min-height:120px;display:flex;flex-direction:column;cursor:default}
+.offers .pk p{margin:0;flex:1}
+.offers .pk button{min-height:38px;margin-top:6px;background:#2b2416;color:#f7f0dc;font-size:14px}
+.pack{background:linear-gradient(150deg,#5b3fd6,#3a24a8)!important;color:#fff!important;border-top-color:#f2c14e!important}
+.mine{display:flex;flex-direction:column;gap:6px}
+.mine div{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 6px}
+.mine span{flex:1;font-size:14px}
+.mine button{min-height:40px;padding:0 10px;background:rgba(255,255,255,.12);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row .gold{flex:1}
+.pay{font-size:14px;color:var(--mut);margin:0}
+.modes{display:grid;gap:8px}
+.modes button{text-align:left;background:rgba(255,255,255,.08);color:var(--ink);padding:10px 14px;min-height:56px}
+.modes b{font-family:Fredoka,sans-serif;font-size:17px;color:var(--gold)}
+.modes span{display:block;font-size:14px;color:var(--mut)}
+label{display:block;margin:14px 0 4px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:0 10px;width:100%}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;font-size:13px}
+.dex div{background:rgba(255,255,255,.08);border-radius:8px;padding:6px 8px}
+.dex .no{opacity:.4}
